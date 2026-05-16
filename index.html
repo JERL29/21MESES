@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carta de Amor</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;1,400&display=swap');
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  font-family:'Lora','Georgia',serif;
+  background:
+    radial-gradient(ellipse at 20% 80%, #ffd6e0 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, #ffe0ec 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, #fff5f7 0%, #ffe8ef 100%);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  overflow:hidden;
+}
+
+/* Pétalos flotantes */
+.petal{
+  position:fixed;
+  pointer-events:none;
+  opacity:0;
+  animation:petalFall linear infinite;
+}
+
+@keyframes petalFall{
+  0%{ opacity:0; transform:translateY(-20px) rotate(0deg); }
+  10%{ opacity:0.7; }
+  90%{ opacity:0.5; }
+  100%{ opacity:0; transform:translateY(100vh) rotate(360deg); }
+}
+
+/* ========================= */
+/* SOBRE ARTESANAL           */
+/* ========================= */
+
+.envelope-scene{
+  position:relative;
+  width:560px;
+  height:360px;
+  cursor:pointer;
+  filter:drop-shadow(0 20px 40px rgba(180,20,60,0.25));
+  transition:transform 0.4s ease, filter 0.4s ease, opacity 0.4s ease;
+  opacity:1;
+}
+
+.envelope-scene.hidden{
+  opacity:0;
+  pointer-events:none;
+}
+
+.envelope-scene:hover{
+  transform:translateY(-6px) scale(1.02);
+  filter:drop-shadow(0 30px 50px rgba(180,20,60,0.35));
+}
+
+/* SVG del sobre completo */
+.envelope-svg{
+  position:absolute;
+  width:100%;
+  height:100%;
+  top:0; left:0;
+}
+
+/* Contenedor de la rosa centrada */
+.rose-wrap{
+  position:absolute;
+  width:130px;
+  height:145px;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -42%);
+  z-index:12;
+  pointer-events:none;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,0.22));
+  transition:transform 0.4s ease;
+}
+
+.envelope-scene:hover .rose-wrap{
+  transform:translate(-50%, -45%) scale(1.04);
+}
+
+/* Texto inferior */
+.envelope-label{
+  position:absolute;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  z-index:20;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+.envelope-label span{
+  display:inline-block;
+  background:rgba(255,255,255,0.22);
+  backdrop-filter:blur(4px);
+  color:rgba(255,255,255,0.97);
+  font-family:'Playfair Display',serif;
+  font-size:22px;
+  font-weight:600;
+  letter-spacing:4px;
+  padding:10px 30px;
+  border-radius:40px;
+  text-shadow:0 2px 8px rgba(120,0,30,0.5);
+  border:1px solid rgba(255,255,255,0.25);
+}
+
+.envelope-label small{
+  display:block;
+  margin-top:7px;
+  color:rgba(255,230,235,0.9);
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-family:'Lora',serif;
+  font-style:italic;
+}
+
+/* Solapa animada */
+.flap-group{
+  transform-origin:280px 0px;
+  transform-box:fill-box;
+  transition:transform 0.9s cubic-bezier(0.68,-0.55,0.27,1.55);
+}
+
+.flap-group.opened{
+  transform:rotateX(180deg);
+}
+
+/* ========================= */
+/* CARTA                     */
+/* ========================= */
+
+.letter-container{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  z-index:50;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .5s ease .2s;
+  background:rgba(255,220,230,0.18);
+  backdrop-filter:blur(2px);
+  width:100%;
+  height:100%;
+}
+
+.letter-container.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.letter{
+  max-width:720px;
+  width:100%;
+  background:rgba(255,255,255,0.97);
+  border-radius:24px;
+  padding:0;
+  box-shadow:
+    0 25px 80px rgba(180,20,60,0.18),
+    0 4px 20px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(255,180,200,0.3);
+  position:relative;
+  overflow-y:auto;
+  overflow-x:hidden;
+  animation:slideUp .6s ease .2s both;
+  max-height:90vh;
+}
+
+@keyframes slideUp{
+  from{ transform:translateY(60px) scale(0.97); opacity:0; }
+  to{ transform:translateY(0) scale(1); opacity:1; }
+}
+
+/* Montañas SVG al fondo del área de texto */
+.mountains-bg{
+  position:absolute;
+  bottom:0; left:0; right:0;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Jardín de orquídeas inferior */
+.orchid-garden{
+  position:relative;
+  height:150px;
+  z-index:2;
+  overflow:hidden;
+  margin:10px -50px 0 -50px;
+  padding:0 50px 0;
+  width:calc(100% + 100px);
+  box-sizing:border-box;
+}
+
+/* Contenido */
+.letter-inner{
+  position:relative;
+  z-index:3;
+  padding:60px 50px 0;
+  width:100%;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+}
+
+.letter-header{
+  text-align:center;
+  margin-bottom:32px;
+}
+
+.whale{
+  font-size:52px;
+  display:block;
+  margin-bottom:16px;
+  animation:float 3.5s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-10px); }
+}
+
+/* Burbujas flotantes */
+.bubbles-container{
+  position:absolute;
+  top:20px;
+  right:60px;
+  width:120px;
+  height:80px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.bubble{
+  position:absolute;
+  border:2px solid rgba(126, 179, 212, 0.5);
+  border-radius:50%;
+  background:radial-gradient(ellipse at 30% 30%, rgba(200,230,255,0.4), rgba(100,180,230,0.1));
+  animation:bubbleFloat 3s ease-in infinite;
+}
+
+.bubble:nth-child(1){
+  width:20px;
+  height:20px;
+  left:10px;
+  bottom:0;
+  animation-delay:0s;
+}
+
+.bubble:nth-child(2){
+  width:28px;
+  height:28px;
+  left:50px;
+  bottom:10px;
+  animation-delay:0.6s;
+}
+
+.bubble:nth-child(3){
+  width:16px;
+  height:16px;
+  left:80px;
+  bottom:5px;
+  animation-delay:1.2s;
+}
+
+.bubble:nth-child(4){
+  width:24px;
+  height:24px;
+  left:30px;
+  bottom:20px;
+  animation-delay:1.8s;
+}
+
+@keyframes bubbleFloat{
+  0%{
+    transform:translateY(0) translateX(0);
+    opacity:0.8;
+  }
+  50%{
+    opacity:0.6;
+  }
+  100%{
+    transform:translateY(-80px) translateX(10px);
+    opacity:0;
+  }
+}
+
+.letter-title{
+  font-family:'Playfair Display',serif;
+  font-size:34px;
+  color:#c0385e;
+  font-weight:600;
+  margin-bottom:6px;
+  letter-spacing:1px;
+  text-align:center;
+}
+
+.letter-subtitle{
+  font-family:'Lora',serif;
+  font-style:italic;
+  color:#999;
+  font-size:13px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:24px;
+  text-align:center;
+}
+
+.divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  justify-content:center;
+  margin-bottom:32px;
+}
+
+.divider-line{
+  width:50px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#e8a0b4);
+}
+
+.divider-heart{
+  color:#e8a0b4;
+  font-size:14px;
+}
+
+/* Bloques de mensaje con montañas de fondo */
+.message-block{
+  position:relative;
+  margin-bottom:22px;
+  border-radius:18px;
+  overflow:hidden;
+}
+
+.message-mountains{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+.message-text{
+  position:relative;
+  z-index:1;
+  padding:26px 30px;
+  font-size:16.5px;
+  line-height:2;
+  color:#2c2c2c;
+  font-family:'Lora','Georgia',serif;
+  font-style:italic;
+  text-align:justify;
+  background:rgba(255,255,255,0.35);
+  backdrop-filter:blur(6px);
+  border-radius:18px;
+  border:1px solid rgba(200,140,160,0.25);
+}
+
+.signature{
+  text-align:right;
+  margin:30px 0 20px;
+  font-family:'Playfair Display',serif;
+  color:#c0385e;
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:1px;
+}
+
+/* Botón cerrar */
+.close-letter{
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:38px;
+  height:38px;
+  background:rgba(240,200,210,0.9);
+  border:none;
+  border-radius:50%;
+  font-size:18px;
+  cursor:pointer;
+  transition:.3s ease;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#a03050;
+  backdrop-filter:blur(4px);
+}
+
+.close-letter:hover{
+  background:#e88fa8;
+  color:white;
+  transform:scale(1.1) rotate(90deg);
+}
+
+</style>
+</head>
+<body>
+
+<!-- Pétalos animados -->
+<div id="petals"></div>
+
+<!-- SOBRE -->
+<div class="envelope-scene" onclick="abrirSobre()" id="envelopeScene">
+
+  <!-- SVG del sobre artesanal completo -->
+  <svg class="envelope-svg" viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Textura de papel -->
+      <pattern id="paper" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+        <path d="M0 0 L4 4 M4 0 L0 4" stroke="rgba(255,255,255,0.07)" stroke-width="0.5" fill="none"/>
+      </pattern>
+      <!-- Gradiente principal del sobre -->
+      <linearGradient id="envGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8203f"/>
+        <stop offset="40%" stop-color="#cc1535"/>
+        <stop offset="100%" stop-color="#a80e28"/>
+      </linearGradient>
+      <!-- Gradiente solapa -->
+      <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f03356"/>
+        <stop offset="100%" stop-color="#b81230"/>
+      </linearGradient>
+      <!-- Gradiente lateral izq -->
+      <linearGradient id="leftGrad" x1="100%" y1="0%" x2="0%" y2="50%">
+        <stop offset="0%" stop-color="#d41535"/>
+        <stop offset="100%" stop-color="#b01030"/>
+      </linearGradient>
+      <!-- Gradiente lateral der -->
+      <linearGradient id="rightGrad" x1="0%" y1="0%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#c81232"/>
+        <stop offset="100%" stop-color="#a80e28"/>
+      </linearGradient>
+      <!-- Gradiente parte inferior del sobre -->
+      <linearGradient id="bottomGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#be1030"/>
+        <stop offset="100%" stop-color="#980c26"/>
+      </linearGradient>
+      <!-- Borde sutíl sobre -->
+      <filter id="envelShadow">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="rgba(100,0,20,0.3)"/>
+      </filter>
+    </defs>
+
+    <!-- Sombra suave bajo el sobre -->
+    <ellipse cx="280" cy="356" rx="230" ry="12" fill="rgba(150,10,30,0.12)"/>
+
+    <!-- CUERPO PRINCIPAL del sobre -->
+    <rect x="8" y="8" width="544" height="344" rx="12" fill="url(#envGrad)"/>
+    <rect x="8" y="8" width="544" height="344" rx="12" fill="url(#paper)"/>
+
+    <!-- Borde del sobre – línea clara -->
+    <rect x="8" y="8" width="544" height="344" rx="12" fill="none" stroke="rgba(255,150,160,0.35)" stroke-width="1.5"/>
+
+    <!-- TRIÁNGULO IZQUIERDO (doblez lateral) -->
+    <path d="M8 8 L8 352 L280 190 Z" fill="url(#leftGrad)" opacity="0.92"/>
+    <path d="M8 8 L8 352 L280 190 Z" fill="url(#paper)" opacity="0.5"/>
+    <!-- Línea de pliegue sutil izq -->
+    <path d="M8 8 L280 190" stroke="rgba(255,120,140,0.3)" stroke-width="1" fill="none"/>
+    <path d="M8 352 L280 190" stroke="rgba(80,0,20,0.2)" stroke-width="1" fill="none"/>
+
+    <!-- TRIÁNGULO DERECHO (doblez lateral) -->
+    <path d="M552 8 L552 352 L280 190 Z" fill="url(#rightGrad)" opacity="0.92"/>
+    <path d="M552 8 L552 352 L280 190 Z" fill="url(#paper)" opacity="0.5"/>
+    <!-- Línea de pliegue sutil der -->
+    <path d="M552 8 L280 190" stroke="rgba(255,120,140,0.25)" stroke-width="1" fill="none"/>
+    <path d="M552 352 L280 190" stroke="rgba(80,0,20,0.2)" stroke-width="1" fill="none"/>
+
+    <!-- TRIÁNGULO INFERIOR -->
+    <path d="M8 352 L552 352 L280 190 Z" fill="url(#bottomGrad)"/>
+    <path d="M8 352 L552 352 L280 190 Z" fill="url(#paper)" opacity="0.4"/>
+    <!-- Línea pliegue inferior -->
+    <path d="M8 352 L280 190 L552 352" stroke="rgba(255,100,120,0.2)" stroke-width="1" fill="none"/>
+
+    <!-- SOLAPA SUPERIOR (animable) -->
+    <g class="flap-group" id="flapGroup">
+      <!-- La solapa abre girando sobre el borde superior -->
+      <path d="M8 8 L552 8 L280 195 Z" fill="url(#flapGrad)"/>
+      <path d="M8 8 L552 8 L280 195 Z" fill="url(#paper)" opacity="0.5"/>
+      <!-- Sombra en borde inferior de solapa -->
+      <path d="M8 8 L552 8 L280 195 Z" fill="none" stroke="rgba(80,0,20,0.18)" stroke-width="1"/>
+    </g>
+
+    <!-- SELLO CORAZÓN decorativo -->
+    <g id="heartSeal" transform="translate(280,190) scale(1)">
+      <!-- círculo fondo del sello -->
+      <circle cx="0" cy="-18" r="28" fill="#7a001a" opacity="0.9"/>
+      <circle cx="0" cy="-18" r="28" fill="none" stroke="rgba(255,180,190,0.5)" stroke-width="1.5"/>
+      <!-- Corazón SVG artesanal -->
+      <path d="M0 -4 C0 -4 -14 -22 -14 -30 C-14 -36 -8 -40 0 -34 C8 -40 14 -36 14 -30 C14 -22 0 -4 0 -4 Z"
+        fill="rgba(255,100,120,0.9)" />
+      <!-- Brillo en corazón -->
+      <path d="M-8 -32 C-6 -36 -2 -36 0 -34" stroke="rgba(255,220,230,0.6)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- Pequeños detalles decorativos: esquinas -->
+    <!-- Timbres/estampillas en esquinas superiores -->
+    <rect x="22" y="18" width="40" height="32" rx="3" fill="rgba(255,255,255,0.1)" stroke="rgba(255,200,210,0.4)" stroke-width="1"/>
+    <rect x="24" y="20" width="36" height="28" rx="2" fill="rgba(255,255,255,0.08)"/>
+    <!-- Corazón pequeño en timbre -->
+    <path d="M42 28 C42 28 36 22 36 18 C36 15 39 14 42 17 C45 14 48 15 48 18 C48 22 42 28 42 28Z" fill="rgba(255,180,200,0.7)" transform="translate(0,6) scale(0.7) translate(0,-6)"/>
+
+    <rect x="498" y="18" width="40" height="32" rx="3" fill="rgba(255,255,255,0.1)" stroke="rgba(255,200,210,0.4)" stroke-width="1"/>
+    <rect x="500" y="20" width="36" height="28" rx="2" fill="rgba(255,255,255,0.08)"/>
+    <path d="M518 28 C518 28 512 22 512 18 C512 15 515 14 518 17 C521 14 524 15 524 18 C524 22 518 28 518 28Z" fill="rgba(255,180,200,0.7)" transform="translate(0,6) scale(0.7) translate(0,-6)"/>
+
+    <!-- Líneas decorativas de renglón (como sobre de papel) -->
+    <line x1="140" y1="310" x2="420" y2="310" stroke="rgba(255,180,190,0.3)" stroke-width="0.8"/>
+    <line x1="160" y1="322" x2="400" y2="322" stroke="rgba(255,180,190,0.2)" stroke-width="0.8"/>
+    <line x1="180" y1="334" x2="380" y2="334" stroke="rgba(255,180,190,0.15)" stroke-width="0.8"/>
+  </svg>
+
+  <!-- Rosa SVG artesanal centrada -->
+  <svg class="rose-wrap" viewBox="0 0 120 145" xmlns="http://www.w3.org/2000/svg">
+    <!-- Tallo -->
+    <line x1="60" y1="145" x2="60" y2="55" stroke="#1a5216" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Espinas -->
+    <path d="M60 100 L52 93" stroke="#1a5216" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M60 118 L68 110" stroke="#1a5216" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <!-- Hoja izq -->
+    <path d="M60 90 Q40 75 32 82 Q38 98 60 90 Z" fill="#2d7d28"/>
+    <path d="M60 90 Q46 82 42 85" stroke="#1a5216" stroke-width="0.8" fill="none" opacity="0.6"/>
+    <!-- Hoja der -->
+    <path d="M60 108 Q82 94 88 102 Q82 116 60 108 Z" fill="#2d7d28"/>
+    <path d="M60 108 Q75 101 80 104" stroke="#1a5216" stroke-width="0.8" fill="none" opacity="0.6"/>
+    <!-- Base pétalos externos -->
+    <ellipse cx="60" cy="52" rx="16" ry="20" fill="#e8234a" transform="rotate(-15,60,52)"/>
+    <ellipse cx="60" cy="52" rx="16" ry="20" fill="#e8234a" transform="rotate(15,60,52)"/>
+    <ellipse cx="45" cy="42" rx="14" ry="18" fill="#d61a3c" transform="rotate(-40,45,42)"/>
+    <ellipse cx="75" cy="42" rx="14" ry="18" fill="#d61a3c" transform="rotate(40,75,42)"/>
+    <!-- Pétalos medios -->
+    <ellipse cx="48" cy="55" rx="12" ry="16" fill="#c8102e" transform="rotate(-25,48,55)"/>
+    <ellipse cx="72" cy="55" rx="12" ry="16" fill="#c8102e" transform="rotate(25,72,55)"/>
+    <ellipse cx="60" cy="60" rx="14" ry="15" fill="#bf0a2a"/>
+    <!-- Centro de la rosa -->
+    <circle cx="60" cy="42" r="10" fill="#8b0018"/>
+    <circle cx="60" cy="42" r="6" fill="#6a0012"/>
+    <!-- Brillo del botón central -->
+    <circle cx="56" cy="38" r="3.5" fill="#ff8fa3" opacity="0.45"/>
+    <!-- Pequeños pétalos interiores -->
+    <ellipse cx="60" cy="40" rx="5" ry="7" fill="#a50020" transform="rotate(-20,60,40)"/>
+    <ellipse cx="60" cy="40" rx="5" ry="7" fill="#a50020" transform="rotate(20,60,40)"/>
+  </svg>
+
+  <!-- Etiqueta -->
+  <div class="envelope-label">
+    <span>❤️ 21 ❤️</span>
+    <small>Toca para abrir</small>
+  </div>
+
+</div>
+
+
+<!-- CARTA -->
+<div class="letter-container" id="letterContainer">
+  <div class="letter">
+
+    <button class="close-letter" onclick="cerrarCarta()">✕</button>
+
+    <!-- SVG montañas de fondo de toda la carta -->
+    <svg class="mountains-bg" viewBox="0 0 720 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- Montañas lejanas más claras -->
+      <path d="M0 650 L70 550 L140 600 L220 480 L320 560 L420 420 L540 520 L640 450 L720 500 L720 900 L0 900 Z"
+        fill="#b8dda5" opacity="0.65"/>
+      <!-- Montañas medias claras -->
+      <path d="M0 720 L90 600 L180 660 L290 540 L420 630 L550 520 L680 600 L720 570 L720 900 L0 900 Z"
+        fill="#8ec966" opacity="0.7"/>
+      <!-- Montañas más cercanas verdes oscuro -->
+      <path d="M0 800 L50 680 L120 740 L190 650 L280 710 L380 620 L470 680 L560 610 L650 670 L720 620 L720 900 L0 900 Z"
+        fill="#5fb83d" opacity="0.75"/>
+      <!-- Colinas del primer plano verde muy oscuro -->
+      <path d="M0 860 L110 800 L240 830 L380 790 L500 820 L640 800 L720 830 L720 900 L0 900 Z"
+        fill="#3d8b2a" opacity="0.8"/>
+      <!-- Línea de separación entre cielo y montaña -->
+      <path d="M0 650 L720 500" stroke="#a5d87a" stroke-width="2" opacity="0.4" fill="none"/>
+    </svg>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="letter-inner">
+
+      <div class="letter-header">
+        <div style="position:relative; display:inline-block;">
+          <span class="whale">🐋</span>
+          <div class="bubbles-container">
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+          </div>
+        </div>
+        </div>
+        <h2 class="letter-title">Mi Amor</h2>
+        <p class="letter-subtitle">Para mi montañita peciosa</p>
+        <div class="divider">
+          <div class="divider-line"></div>
+          <span class="divider-heart">♥</span>
+          <div class="divider-line"></div>
+        </div>
+      </div>
+
+      <!-- Bloque 1 con montañas propias de fondo -->
+      <div class="message-block">
+        <svg class="message-mountains" viewBox="0 0 660 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 140 L60 80 L130 120 L220 50 L320 110 L430 40 L540 100 L660 70 L660 300 L0 300 Z" fill="#a8d878" opacity="0.7"/>
+          <path d="M0 180 L80 130 L180 160 L290 100 L400 150 L520 110 L660 140 L660 300 L0 300 Z" fill="#7ec844" opacity="0.65"/>
+          <path d="M0 230 L120 190 L240 210 L380 170 L500 205 L640 185 L660 200 L660 300 L0 300 Z" fill="#4fa830" opacity="0.7"/>
+        </svg>
+        <p class="message-text">
+          Hola hermosa princesita, mujer divina, que me quitas el aliento y me haces derretir con tu presencia, con tu piel delicada, fina y deliciosa, como las orquídeas, como la orquídea peciosa que nació en tu tasita.<br><br>
+          Hoy en este día, día pecioso, día en el que cumplimos 21 meses, 21 como tu edad, 21 el número más monito, pote es tu edad y nuestro mes 21, ojalá nos hubiéramos conocido hace 21 años, para haber pasado toda nuestra vida juntos hasta este momento, mi vida. La vida es hermosa, y más cuando estás tú, tú me has enseñado a vivir de una manera diferente, una manera peciosa, me has hecho tener un sentido más a mi vida, que es más importante que cualquier otro: esforzarme demasiado y trabajar duro, para darte el mundo entero, para bajarte las estrellas, y llevarte a la luna tomados de la mano, para escribir tu nombre allí y darnos un beso pecioso.<br><br>
+          Todos estos 21 meses, siempre que nos vemos, se me acelera el corazón, es como nervios, de ver tus ojos preciosos, tu carita radiante y divina, tu cabello de oro que se mueve con la brisa y se ve magnífico. Definitivamente no me canso de decírtelo, eres una montañita peciosa, con un gorrito de nubes. No necesito a nadie más, no necesito más amor, solo te necesito a ti, mi mundo entero, mi vida, tú mi amor, solo tú y tú y tú. La vida sin ti es como el mundo sin montañas, el mundo sin orquídeas, el mundo sin ríos, sin mares, sin árboles, sin oxígeno, sin sol, sin piedritas… sería simplemente horrible, sin vida y sin inspiración para vivir. Tú mi amor, eres divina.
+        </p>
+      </div>
+
+      <!-- Bloque 2 -->
+      <div class="message-block">
+        <svg class="message-mountains" viewBox="0 0 660 200" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 80 L90 40 L200 70 L320 20 L450 60 L580 30 L660 50 L660 200 L0 200 Z" fill="#a8d878" opacity="0.75"/>
+          <path d="M0 120 L110 80 L250 105 L380 65 L510 95 L660 75 L660 200 L0 200 Z" fill="#7ec844" opacity="0.7"/>
+          <path d="M0 155 L150 130 L300 140 L460 125 L660 135 L660 200 L0 200 Z" fill="#4fa830" opacity="0.75"/>
+        </svg>
+        <p class="message-text">
+          Amor, no me cansaré de repetirlo: eres la mujer más increíble y maravillosa del universo, la más inteligente, fuerte y valiente. Tú simplemente haces todo de la manera más increíble, no tengo dudas de que serás la mejor en todo lo que hagas, y serás la ingeniera ambiental más hermosa del universo.<br><br>
+          💗💗 FELIZ MES MI PRINCESITA 💗💗
+        </p>
+      </div>
+
+      <!-- Bloque 3 -->
+      <div class="message-block">
+        <p class="message-text" style="text-align:center; font-size:18px; padding:22px 30px;">
+          Te adoro mi pinsheshita chititita peciosa tonsentida 💗💗💗💗💗💗💗💗
+        </p>
+      </div>
+
+      <div class="signature">21 MESES, 21 HERMOSOS MESES ❤️</div>
+
+      <!-- JARDÍN DE ORQUÍDEAS DENTRO DEL LETTER-INNER -->
+      <div class="orchid-garden">
+      <svg width="100%" height="100%" viewBox="0 0 720 190" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Tierra / base del jardín -->
+        <path d="M0 175 Q180 160 360 168 Q540 176 720 162 L720 190 L0 190 Z" fill="#c8a86a" opacity="0.55"/>
+        <path d="M0 182 Q200 170 400 178 Q560 184 720 172 L720 190 L0 190 Z" fill="#b09050" opacity="0.4"/>
+        <!-- Hierba pequeña -->
+        <g stroke="#4a8c30" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7">
+          <line x1="30" y1="175" x2="28" y2="165"/><line x1="36" y1="175" x2="38" y2="163"/>
+          <line x1="70" y1="173" x2="68" y2="163"/><line x1="76" y1="174" x2="78" y2="162"/>
+          <line x1="150" y1="172" x2="148" y2="162"/><line x1="156" y1="173" x2="158" y2="161"/>
+          <line x1="270" y1="170" x2="268" y2="160"/><line x1="276" y1="171" x2="278" y2="159"/>
+          <line x1="400" y1="172" x2="398" y2="162"/><line x1="406" y1="173" x2="408" y2="161"/>
+          <line x1="550" y1="170" x2="548" y2="160"/><line x1="556" y1="171" x2="558" y2="159"/>
+          <line x1="650" y1="173" x2="648" y2="163"/><line x1="656" y1="174" x2="658" y2="162"/>
+          <line x1="690" y1="172" x2="688" y2="162"/><line x1="696" y1="173" x2="698" y2="161"/>
+        </g>
+
+        <!-- ORQUÍDEA 1 - izquierda lejos (pequeña) -->
+        <g transform="translate(40,175) scale(0.55)">
+          <line x1="0" y1="0" x2="0" y2="-90" stroke="#2d6b28" stroke-width="3" stroke-linecap="round"/>
+          <line x1="0" y1="-50" x2="-18" y2="-70" stroke="#2d6b28" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-25" rx="22" ry="8" fill="#2d6b28" transform="rotate(-30)"/>
+          <!-- Flor -->
+          <g transform="translate(0,-90)">
+            <ellipse cx="0" cy="-18" rx="10" ry="22" fill="#ffe4ef" opacity="0.95"/>
+            <ellipse cx="-16" cy="-5" rx="10" ry="22" fill="#ffd0e5" transform="rotate(-45,-16,-5)" opacity="0.9"/>
+            <ellipse cx="16" cy="-5" rx="10" ry="22" fill="#ffd0e5" transform="rotate(45,16,-5)" opacity="0.9"/>
+            <ellipse cx="0" cy="6" rx="10" ry="22" fill="#ffe4ef" opacity="0.95"/>
+            <circle cx="0" cy="-5" r="9" fill="#ffe066"/>
+            <circle cx="0" cy="-5" r="5" fill="#f0b800"/>
+          </g>
+        </g>
+
+        <!-- ORQUÍDEA 2 - izquierda cercana (mediana) -->
+        <g transform="translate(115,175) scale(0.75)">
+          <line x1="0" y1="0" x2="0" y2="-110" stroke="#2d6b28" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="12" cy="-40" rx="24" ry="9" fill="#3a7a34" transform="rotate(20,12,-40)"/>
+          <ellipse cx="-14" cy="-70" rx="22" ry="8" fill="#3a7a34" transform="rotate(-25,-14,-70)"/>
+          <g transform="translate(0,-110)">
+            <ellipse cx="0" cy="-20" rx="12" ry="26" fill="white" opacity="0.95"/>
+            <ellipse cx="-18" cy="-6" rx="12" ry="26" fill="#ffd9ec" transform="rotate(-45,-18,-6)" opacity="0.9"/>
+            <ellipse cx="18" cy="-6" rx="12" ry="26" fill="#ffd9ec" transform="rotate(45,18,-6)" opacity="0.9"/>
+            <ellipse cx="0" cy="8" rx="12" ry="26" fill="white" opacity="0.95"/>
+            <circle cx="0" cy="-5" r="11" fill="#ffe066"/>
+            <circle cx="0" cy="-5" r="6" fill="#f0a800"/>
+            <!-- puntos decorativos labelo -->
+            <circle cx="-3" cy="-3" r="1.5" fill="#c07800" opacity="0.7"/>
+            <circle cx="3" cy="-7" r="1.5" fill="#c07800" opacity="0.7"/>
+          </g>
+        </g>
+
+        <!-- ORQUÍDEA 3 - centro izq (grande) -->
+        <g transform="translate(230,175) scale(0.9)">
+          <line x1="0" y1="0" x2="0" y2="-130" stroke="#245e20" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="-20" cy="-55" rx="28" ry="10" fill="#3a7a34" transform="rotate(-30,-20,-55)"/>
+          <ellipse cx="22" cy="-85" rx="26" ry="9" fill="#3a7a34" transform="rotate(25,22,-85)"/>
+          <!-- Flor grande centro -->
+          <g transform="translate(0,-130)">
+            <ellipse cx="0" cy="-24" rx="14" ry="30" fill="white" opacity="0.97"/>
+            <ellipse cx="-22" cy="-8" rx="14" ry="30" fill="#ffc8e0" transform="rotate(-50,-22,-8)" opacity="0.92"/>
+            <ellipse cx="22" cy="-8" rx="14" ry="30" fill="#ffc8e0" transform="rotate(50,22,-8)" opacity="0.92"/>
+            <ellipse cx="-14" cy="14" rx="14" ry="28" fill="white" transform="rotate(-20,-14,14)" opacity="0.9"/>
+            <ellipse cx="14" cy="14" rx="14" ry="28" fill="white" transform="rotate(20,14,14)" opacity="0.9"/>
+            <!-- Labelo (pétalo especial) -->
+            <path d="M-10 0 Q0 20 10 0 Q8 -8 0 -10 Q-8 -8 -10 0Z" fill="#ff80ab" opacity="0.95"/>
+            <circle cx="0" cy="-6" r="13" fill="#fff080"/>
+            <circle cx="0" cy="-6" r="7" fill="#f0c000"/>
+            <circle cx="-3" cy="-4" r="2" fill="#a07000" opacity="0.8"/>
+            <circle cx="3" cy="-8" r="2" fill="#a07000" opacity="0.8"/>
+          </g>
+          <!-- Segunda flor en el tallo -->
+          <g transform="translate(-18,-95)">
+            <ellipse cx="0" cy="-16" rx="10" ry="22" fill="#ffd9ec" opacity="0.88"/>
+            <ellipse cx="-14" cy="-5" rx="10" ry="22" fill="#ffc0d8" transform="rotate(-45,-14,-5)" opacity="0.85"/>
+            <ellipse cx="14" cy="-5" rx="10" ry="22" fill="#ffc0d8" transform="rotate(45,14,-5)" opacity="0.85"/>
+            <ellipse cx="0" cy="6" rx="10" ry="22" fill="#ffd9ec" opacity="0.88"/>
+            <circle cx="0" cy="-5" r="9" fill="#fff070"/>
+            <circle cx="0" cy="-5" r="5" fill="#e0a800"/>
+          </g>
+        </g>
+
+        <!-- ORQUÍDEA 4 - centro (la más grande) -->
+        <g transform="translate(360,175) scale(1.05)">
+          <line x1="0" y1="0" x2="0" y2="-145" stroke="#1f5218" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="25" cy="-60" rx="32" ry="11" fill="#2d6b28" transform="rotate(28,25,-60)"/>
+          <ellipse cx="-25" cy="-100" rx="30" ry="10" fill="#2d6b28" transform="rotate(-32,-25,-100)"/>
+          <g transform="translate(0,-145)">
+            <ellipse cx="0" cy="-26" rx="16" ry="34" fill="white" opacity="0.97"/>
+            <ellipse cx="-24" cy="-10" rx="16" ry="34" fill="#ffc4e0" transform="rotate(-52,-24,-10)" opacity="0.93"/>
+            <ellipse cx="24" cy="-10" rx="16" ry="34" fill="#ffc4e0" transform="rotate(52,24,-10)" opacity="0.93"/>
+            <ellipse cx="-16" cy="16" rx="15" ry="30" fill="white" transform="rotate(-22,-16,16)" opacity="0.9"/>
+            <ellipse cx="16" cy="16" rx="15" ry="30" fill="white" transform="rotate(22,16,16)" opacity="0.9"/>
+            <path d="M-12 2 Q0 22 12 2 Q10 -10 0 -12 Q-10 -10 -12 2Z" fill="#ff4d94" opacity="0.9"/>
+            <circle cx="0" cy="-8" r="15" fill="#ffee66"/>
+            <circle cx="0" cy="-8" r="8" fill="#f0b800"/>
+            <circle cx="-4" cy="-6" r="2.5" fill="#906000" opacity="0.7"/>
+            <circle cx="4" cy="-10" r="2.5" fill="#906000" opacity="0.7"/>
+            <circle cx="0" cy="-13" r="2" fill="#906000" opacity="0.6"/>
+          </g>
+          <!-- flor 2 -->
+          <g transform="translate(20,-108)">
+            <ellipse cx="0" cy="-18" rx="11" ry="24" fill="#ffe0f0" opacity="0.9"/>
+            <ellipse cx="-16" cy="-6" rx="11" ry="24" fill="#ffcce4" transform="rotate(-48,-16,-6)" opacity="0.87"/>
+            <ellipse cx="16" cy="-6" rx="11" ry="24" fill="#ffcce4" transform="rotate(48,16,-6)" opacity="0.87"/>
+            <ellipse cx="0" cy="7" rx="11" ry="24" fill="#ffe0f0" opacity="0.9"/>
+            <circle cx="0" cy="-5" r="10" fill="#fff070"/>
+            <circle cx="0" cy="-5" r="6" fill="#e0a000"/>
+          </g>
+        </g>
+
+        <!-- ORQUÍDEA 5 - centro der (grande) -->
+        <g transform="translate(490,175) scale(0.88)">
+          <line x1="0" y1="0" x2="0" y2="-128" stroke="#245e20" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="-22" cy="-50" rx="28" ry="10" fill="#3a7a34" transform="rotate(-28,-22,-50)"/>
+          <ellipse cx="20" cy="-90" rx="26" ry="9" fill="#3a7a34" transform="rotate(24,20,-90)"/>
+          <g transform="translate(0,-128)">
+            <ellipse cx="0" cy="-22" rx="13" ry="28" fill="white" opacity="0.96"/>
+            <ellipse cx="-20" cy="-8" rx="13" ry="28" fill="#ffd0e8" transform="rotate(-50,-20,-8)" opacity="0.91"/>
+            <ellipse cx="20" cy="-8" rx="13" ry="28" fill="#ffd0e8" transform="rotate(50,20,-8)" opacity="0.91"/>
+            <ellipse cx="-13" cy="12" rx="13" ry="27" fill="white" transform="rotate(-20,-13,12)" opacity="0.88"/>
+            <ellipse cx="13" cy="12" rx="13" ry="27" fill="white" transform="rotate(20,13,12)" opacity="0.88"/>
+            <path d="M-10 1 Q0 18 10 1 Q8 -8 0 -10 Q-8 -8 -10 1Z" fill="#ff6eb0" opacity="0.92"/>
+            <circle cx="0" cy="-6" r="12" fill="#ffe866"/>
+            <circle cx="0" cy="-6" r="7" fill="#e8a800"/>
+          </g>
+          <g transform="translate(-16,-92)">
+            <ellipse cx="0" cy="-14" rx="10" ry="20" fill="#ffddef" opacity="0.87"/>
+            <ellipse cx="-13" cy="-4" rx="10" ry="20" fill="#ffc8e2" transform="rotate(-44,-13,-4)" opacity="0.84"/>
+            <ellipse cx="13" cy="-4" rx="10" ry="20" fill="#ffc8e2" transform="rotate(44,13,-4)" opacity="0.84"/>
+            <ellipse cx="0" cy="5" rx="10" ry="20" fill="#ffddef" opacity="0.87"/>
+            <circle cx="0" cy="-4" r="8" fill="#fff068"/>
+            <circle cx="0" cy="-4" r="5" fill="#dda000"/>
+          </g>
+        </g>
+
+        <!-- ORQUÍDEA 6 - derecha cercana (mediana) -->
+        <g transform="translate(610,175) scale(0.72)">
+          <line x1="0" y1="0" x2="0" y2="-108" stroke="#2d6b28" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="14" cy="-45" rx="24" ry="9" fill="#3a7a34" transform="rotate(22,14,-45)"/>
+          <ellipse cx="-12" cy="-75" rx="22" ry="8" fill="#3a7a34" transform="rotate(-24,-12,-75)"/>
+          <g transform="translate(0,-108)">
+            <ellipse cx="0" cy="-20" rx="12" ry="26" fill="white" opacity="0.95"/>
+            <ellipse cx="-18" cy="-6" rx="12" ry="26" fill="#ffd4ea" transform="rotate(-46,-18,-6)" opacity="0.9"/>
+            <ellipse cx="18" cy="-6" rx="12" ry="26" fill="#ffd4ea" transform="rotate(46,18,-6)" opacity="0.9"/>
+            <ellipse cx="0" cy="8" rx="12" ry="26" fill="white" opacity="0.95"/>
+            <circle cx="0" cy="-5" r="11" fill="#ffec66"/>
+            <circle cx="0" cy="-5" r="6" fill="#e8a800"/>
+          </g>
+        </g>
+
+        <!-- ORQUÍDEA 7 - derecha lejos (pequeña) -->
+        <g transform="translate(680,175) scale(0.52)">
+          <line x1="0" y1="0" x2="0" y2="-88" stroke="#2d6b28" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="-12" cy="-40" rx="20" ry="8" fill="#2d6b28" transform="rotate(-28,-12,-40)"/>
+          <g transform="translate(0,-88)">
+            <ellipse cx="0" cy="-18" rx="10" ry="22" fill="#ffe8f2" opacity="0.94"/>
+            <ellipse cx="-16" cy="-5" rx="10" ry="22" fill="#ffd4e8" transform="rotate(-44,-16,-5)" opacity="0.9"/>
+            <ellipse cx="16" cy="-5" rx="10" ry="22" fill="#ffd4e8" transform="rotate(44,16,-5)" opacity="0.9"/>
+            <ellipse cx="0" cy="6" rx="10" ry="22" fill="#ffe8f2" opacity="0.94"/>
+            <circle cx="0" cy="-5" r="9" fill="#ffee66"/>
+            <circle cx="0" cy="-5" r="5" fill="#e8a800"/>
+          </g>
+        </g>
+
+      </svg>
+    </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Pétalos caídos
+(function(){
+  const c = document.getElementById('petals');
+  for(let i=0;i<14;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    const size = 8 + Math.random()*10;
+    const hue = Math.random()>0.5 ? '#ffb3c6' : '#ff80a0';
+    p.style.cssText=`
+      left:${Math.random()*100}%;
+      width:${size}px;height:${size*0.7}px;
+      background:${hue};
+      border-radius:50% 0 50% 0;
+      animation-duration:${6+Math.random()*8}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    c.appendChild(p);
+  }
+})();
+
+function abrirSobre(){
+  document.getElementById('envelopeScene').classList.add('hidden');
+  document.getElementById('flapGroup').classList.add('opened');
+  document.getElementById('heartSeal').style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('letterContainer').classList.add('show');
+  }, 700);
+}
+
+function cerrarCarta(){
+  document.getElementById('letterContainer').classList.remove('show');
+  setTimeout(()=>{
+    document.getElementById('envelopeScene').classList.remove('hidden');
+    document.getElementById('flapGroup').classList.remove('opened');
+    document.getElementById('heartSeal').style.opacity='1';
+  }, 400);
+}
+</script>
+
+</body>
+</html>
